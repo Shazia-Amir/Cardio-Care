@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Login — CARDIO CARE</title>
+<link rel="stylesheet" href="/css/global.css">
+<style>
+.auth-page { min-height: 100vh; display: flex; align-items: center; justify-content: center; background: radial-gradient(ellipse 70% 70% at 50% 30%, rgba(220,38,38,0.06) 0%, transparent 70%); }
+.auth-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-xl); padding: 44px 40px; width: 100%; max-width: 420px; animation: fadeInUp 0.4s ease; }
+.auth-logo { display: flex; align-items: center; gap: 10px; margin-bottom: 32px; font-family: var(--font-d); font-size: 20px; font-weight: 800; letter-spacing: 2px; }
+.auth-logo-heart { width: 38px; height: 38px; background: var(--red); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 18px; animation: heartbeat 1.4s ease-in-out infinite; }
+.auth-title { font-size: 26px; font-weight: 800; margin-bottom: 6px; }
+.auth-sub { font-size: 14px; color: var(--text-2); margin-bottom: 32px; }
+.divider { display: flex; align-items: center; gap: 12px; margin: 24px 0; }
+.divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+.divider span { font-size: 12px; color: var(--text-3); }
+.auth-switch { text-align: center; margin-top: 20px; font-size: 13px; color: var(--text-2); }
+.auth-switch a { color: var(--red); font-weight: 600; }
+.forgot { font-size: 12px; color: var(--text-3); float: right; margin-top: -4px; cursor: pointer; }
+.forgot:hover { color: var(--red); }
+.input-icon { position: relative; }
+.input-icon .form-control { padding-left: 42px; }
+.input-icon .icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); font-size: 16px; color: var(--text-3); }
+.show-pw { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); cursor: pointer; font-size: 16px; color: var(--text-3); user-select: none; }
+</style>
+</head>
+<body>
+<div class="auth-page">
+  <div class="auth-card">
+    <div class="auth-logo"><div class="auth-logo-heart">♥</div>CARDIO CARE</div>
+    <h1 class="auth-title">Welcome Back</h1>
+    <p class="auth-sub">Sign in to your cardiac health dashboard</p>
+    <form id="login-form" autocomplete="on">
+      <div class="form-group">
+        <label class="form-label">Email Address</label>
+        <div class="input-icon">
+          <span class="icon">📧</span>
+          <input type="email" id="email" class="form-control" placeholder="your@email.com" required autocomplete="email">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password <span class="forgot" onclick="showToast('Password reset feature coming soon!','info')">Forgot password?</span></label>
+        <div class="input-icon">
+          <span class="icon">🔒</span>
+          <input type="password" id="password" class="form-control" placeholder="Your password" required autocomplete="current-password">
+          <span class="show-pw" onclick="togglePw(this)">👁</span>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:24px">
+        <input type="checkbox" id="remember" style="accent-color:var(--red);width:16px;height:16px">
+        <label for="remember" style="font-size:13px;color:var(--text-2);cursor:pointer">Remember me for 7 days</label>
+      </div>
+      <button type="submit" class="btn btn-primary btn-full btn-lg">Sign In →</button>
+    </form>
+    <div class="divider"><span>OR TRY DEMO</span></div>
+    <button class="btn btn-outline btn-full" onclick="demoLogin()">🚀 Demo Login (No Registration)</button>
+    <div class="auth-switch">Don't have an account? <a href="/register.html">Create one free</a></div>
+  </div>
+</div>
+<div id="toast-container"></div>
+<script src="/js/api.js"></script>
+<script src="/js/auth.js"></script>
+<script>
+function togglePw(el) {
+  const inp = el.previousElementSibling;
+  inp.type = inp.type === 'password' ? 'text' : 'password';
+  el.textContent = inp.type === 'password' ? '👁' : '🙈';
+}
+async function demoLogin() {
+  const res = await apiCall('POST', '/auth/login', { email: 'demo@cardiocare.pk', password: 'demo123456' });
+  if (res?.success) { setToken(res.token); setUser(res.data); showToast('Demo login successful!', 'success'); setTimeout(() => window.location.href = '/dashboard.html', 800); }
+  else { showToast('Demo account not set up — please register first', 'info'); setTimeout(() => window.location.href = '/register.html', 1200); }
+}
+</script>
+</body>
+</html>

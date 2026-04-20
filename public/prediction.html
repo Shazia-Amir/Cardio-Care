@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Risk Prediction — CARDIO CARE</title>
+<link rel="stylesheet" href="/css/global.css">
+<style>
+.pred-grid { display: grid; grid-template-columns: 420px 1fr; gap: 24px; }
+.gauge-wrap { position: relative; width: 180px; height: 180px; margin: 0 auto 16px; }
+.gauge-svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.gauge-bg   { fill: none; stroke: var(--surface-2); stroke-width: 14; }
+.gauge-fill { fill: none; stroke-width: 14; stroke-linecap: round; transition: stroke-dasharray 1.5s cubic-bezier(0.4,0,0.2,1); }
+.gauge-text { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.gauge-pct  { font-family: var(--font-d); font-size: 36px; font-weight: 800; }
+.gauge-lbl  { font-size: 11px; color: var(--text-3); letter-spacing: 1px; text-transform: uppercase; }
+.factor-bar { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.factor-label { font-size: 12px; color: var(--text-2); width: 130px; flex-shrink: 0; }
+.factor-track { flex: 1; height: 6px; background: var(--navy-2); border-radius: 3px; overflow: hidden; }
+.factor-fill  { height: 100%; border-radius: 3px; transition: width 1s ease; }
+.report-box { background: var(--navy-2); border: 1px solid var(--border); border-radius: var(--r-md); padding: 20px; font-size: 13px; line-height: 1.8; color: var(--text-2); white-space: pre-wrap; max-height: 360px; overflow-y: auto; }
+.toggle-option { display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: var(--navy-2); border: 1px solid var(--border); border-radius: var(--r-sm); cursor: pointer; }
+.toggle-option input { accent-color: var(--red); width: 18px; height: 18px; cursor: pointer; }
+.toggle-option label { font-size: 13px; cursor: pointer; }
+@media(max-width:900px){ .pred-grid{ grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<nav class="navbar">
+  <a href="/" class="nav-brand"><div class="nav-heart">♥</div>CARDIO CARE</a>
+  <div class="nav-links">
+    <a href="/dashboard.html">Dashboard</a>
+    <a href="/prediction.html" class="active">Risk Check</a>
+    <a href="/consultation.html">AI Chat</a>
+    <a href="/profile.html">Profile</a>
+  </div>
+</nav>
+<div class="sidebar">
+  <a href="/dashboard.html" class="sidebar-item"><span class="sidebar-icon">📊</span>Dashboard</a>
+  <a href="/heart3d.html"   class="sidebar-item"><span class="sidebar-icon">🫀</span>3D Heart</a>
+  <a href="/healthlog.html" class="sidebar-item"><span class="sidebar-icon">📝</span>Health Log</a>
+  <a href="/prediction.html" class="sidebar-item active"><span class="sidebar-icon">🧠</span>Risk Check</a>
+  <a href="/doctors.html"   class="sidebar-item"><span class="sidebar-icon">👨‍⚕️</span>Doctors</a>
+  <a href="/appointment.html" class="sidebar-item"><span class="sidebar-icon">📅</span>Appointments</a>
+  <a href="/consultation.html" class="sidebar-item"><span class="sidebar-icon">🤖</span>AI Chat</a>
+  <a href="/profile.html"   class="sidebar-item"><span class="sidebar-icon">👤</span>Profile</a>
+</div>
+
+<div class="main-with-sidebar">
+  <div class="animate-in" style="margin-bottom:24px">
+    <h1 style="font-size:26px;font-weight:800">🧠 Cardiac Risk Prediction</h1>
+    <p style="color:var(--text-2);font-size:14px">Enter your health data to get an AI-powered risk assessment</p>
+  </div>
+
+  <div class="pred-grid">
+    <!-- Form -->
+    <div class="card animate-in delay-1">
+      <h3 style="font-size:16px;margin-bottom:20px">📋 Health Parameters</h3>
+      <form id="pred-form">
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Age *</label>
+            <input type="number" id="age" class="form-control" placeholder="45" min="18" max="90" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Gender</label>
+            <select id="gender" class="form-control">
+              <option value="male">Male</option>
+              <option value="female">Female</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Systolic BP (mmHg) *</label>
+            <input type="number" id="bp_systolic" class="form-control" placeholder="120" min="80" max="220" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Diastolic BP (mmHg) *</label>
+            <input type="number" id="bp_diastolic" class="form-control" placeholder="80" min="50" max="140" required>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Cholesterol (mg/dL) *</label>
+            <input type="number" id="cholesterol" class="form-control" placeholder="180" min="100" max="400" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Blood Sugar (mg/dL) *</label>
+            <input type="number" id="bloodSugar" class="form-control" placeholder="90" min="60" max="400" required>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">BMI</label>
+            <input type="number" id="bmi" class="form-control" placeholder="24" min="10" max="60" step="0.1">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Heart Rate (bpm)</label>
+            <input type="number" id="heartRate" class="form-control" placeholder="72" min="40" max="200">
+          </div>
+        </div>
+
+        <p style="font-size:11px;color:var(--text-3);text-transform:uppercase;letter-spacing:1px;margin:16px 0 10px">Risk Factors</p>
+        <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:20px">
+          <div class="toggle-option">
+            <input type="checkbox" id="smoker">
+            <label for="smoker">🚬 Smoker or recently quit smoking</label>
+          </div>
+          <div class="toggle-option">
+            <input type="checkbox" id="diabetic">
+            <label for="diabetic">🩸 Diagnosed with Diabetes</label>
+          </div>
+          <div class="toggle-option">
+            <input type="checkbox" id="familyHistory">
+            <label for="familyHistory">🧬 Family history of heart disease</label>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-full btn-lg" id="pred-btn">
+          🧠 Analyze My Cardiac Risk
+        </button>
+      </form>
+    </div>
+
+    <!-- Results -->
+    <div id="results-panel" style="display:flex;flex-direction:column;gap:20px">
+      <!-- Placeholder -->
+      <div class="card animate-in delay-2 text-center" id="placeholder-card" style="padding:48px 24px">
+        <div style="font-size:64px;margin-bottom:16px;opacity:0.3">🧠</div>
+        <h3 style="font-size:18px;color:var(--text-2);margin-bottom:8px">Ready to Analyze</h3>
+        <p style="font-size:14px;color:var(--text-3)">Fill in your health parameters and click analyze to get your cardiac risk assessment powered by AI + Machine Learning.</p>
+      </div>
+
+      <!-- Gauge (hidden until result) -->
+      <div class="card animate-in hidden" id="gauge-card">
+        <h3 style="font-size:16px;margin-bottom:20px;text-align:center">Risk Score</h3>
+        <div class="gauge-wrap">
+          <svg class="gauge-svg" viewBox="0 0 100 100">
+            <circle class="gauge-bg" cx="50" cy="50" r="40"/>
+            <circle class="gauge-fill" id="gauge-fill" cx="50" cy="50" r="40" stroke="#dc2626" stroke-dasharray="0 251.2"/>
+          </svg>
+          <div class="gauge-text">
+            <div class="gauge-pct" id="gauge-pct">0%</div>
+            <div class="gauge-lbl" id="gauge-lbl">Analyzing</div>
+          </div>
+        </div>
+        <div style="text-align:center;margin-bottom:20px">
+          <span class="badge" id="risk-badge">--</span>
+        </div>
+
+        <!-- Factor bars -->
+        <p style="font-size:11px;color:var(--text-3);letter-spacing:1px;text-transform:uppercase;margin-bottom:12px">Contributing Factors</p>
+        <div id="factor-bars"></div>
+
+        <div style="display:flex;gap:10px;margin-top:16px">
+          <a href="/appointment.html" class="btn btn-primary btn-sm" style="flex:1;justify-content:center">📅 Book Doctor</a>
+          <a href="/consultation.html" class="btn btn-outline btn-sm" style="flex:1;justify-content:center">🤖 AI Consult</a>
+        </div>
+      </div>
+
+      <!-- Claude Report (hidden until result) -->
+      <div class="card hidden" id="report-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+          <h3 style="font-size:16px">🤖 AI Health Report</h3>
+          <span style="font-size:11px;color:var(--red);font-family:var(--font-m)">Powered by Claude AI</span>
+        </div>
+        <div class="report-box" id="report-text">Generating report...</div>
+        <button class="btn btn-ghost btn-sm btn-full mt-3" style="margin-top:12px" onclick="printReport()">🖨 Print Report</button>
+      </div>
+
+      <!-- History -->
+      <div class="card animate-in delay-3" id="history-card">
+        <h3 style="font-size:16px;margin-bottom:14px">📜 Prediction History</h3>
+        <div id="pred-history"><p style="font-size:13px;color:var(--text-3);text-align:center;padding:10px">No previous predictions</p></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast-container"></div>
+<script src="/js/api.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  if (!requireAuth()) return;
+  loadHistory();
+  // Pre-fill from latest health record
+  prefillFromRecord();
+});
+
+async function prefillFromRecord() {
+  const res = await apiCall('GET', '/health/latest');
+  const r = res?.data;
+  if (!r) return;
+  if (r.bloodPressure?.systolic) document.getElementById('bp_systolic').value = r.bloodPressure.systolic;
+  if (r.bloodPressure?.diastolic) document.getElementById('bp_diastolic').value = r.bloodPressure.diastolic;
+  if (r.heartRate) document.getElementById('heartRate').value = r.heartRate;
+  if (r.bloodSugar) document.getElementById('bloodSugar').value = r.bloodSugar;
+  if (r.cholesterol) document.getElementById('cholesterol').value = r.cholesterol;
+  if (r.bmi) document.getElementById('bmi').value = r.bmi;
+}
+
+document.getElementById('pred-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const btn = document.getElementById('pred-btn');
+  btn.innerHTML = '<span class="loader"></span> Analyzing with AI...';
+  btn.disabled = true;
+
+  const data = {
+    age:           +document.getElementById('age').value,
+    gender:        document.getElementById('gender').value,
+    bp_systolic:   +document.getElementById('bp_systolic').value,
+    bp_diastolic:  +document.getElementById('bp_diastolic').value,
+    cholesterol:   +document.getElementById('cholesterol').value,
+    bloodSugar:    +document.getElementById('bloodSugar').value,
+    bmi:           +document.getElementById('bmi').value || 25,
+    heartRate:     +document.getElementById('heartRate').value || 72,
+    smoker:        document.getElementById('smoker').checked,
+    diabetic:      document.getElementById('diabetic').checked,
+    familyHistory: document.getElementById('familyHistory').checked,
+  };
+
+  const res = await apiCall('POST', '/predict', data);
+  btn.innerHTML = '🧠 Analyze My Cardiac Risk';
+  btn.disabled = false;
+
+  if (res?.success) {
+    showResults(res.data, data);
+    loadHistory();
+    showToast('Analysis complete!', 'success');
+  } else {
+    showToast(res?.message || 'Analysis failed', 'error');
+  }
+});
+
+function showResults(result, input) {
+  const { riskScore, riskLevel, claudeReport } = result;
+  const pct = Math.round(riskScore * 100);
+
+  // Hide placeholder, show results
+  document.getElementById('placeholder-card').classList.add('hidden');
+  document.getElementById('gauge-card').classList.remove('hidden');
+  document.getElementById('report-card').classList.remove('hidden');
+
+  // Gauge animation
+  const circumference = 2 * Math.PI * 40; // 251.2
+  const fill = (pct / 100) * circumference;
+  const gaugeFill = document.getElementById('gauge-fill');
+  const colors = { low: '#10b981', medium: '#f59e0b', high: '#dc2626' };
+  gaugeFill.style.stroke = colors[riskLevel];
+  setTimeout(() => {
+    gaugeFill.style.strokeDasharray = `${fill} ${circumference}`;
+  }, 100);
+
+  document.getElementById('gauge-pct').textContent = pct + '%';
+  document.getElementById('gauge-pct').style.color = colors[riskLevel];
+  document.getElementById('gauge-lbl').textContent = riskLevel.toUpperCase() + ' RISK';
+
+  const badgeClasses = { low: 'badge-success', medium: 'badge-warning', high: 'badge-danger' };
+  const badge = document.getElementById('risk-badge');
+  badge.textContent = riskLevel.toUpperCase() + ' RISK — ' + pct + '%';
+  badge.className = 'badge ' + badgeClasses[riskLevel];
+
+  // Factor bars
+  const factors = [
+    { label: 'Age', val: Math.min(100, ((input.age - 18) / 72) * 100) },
+    { label: 'Blood Pressure', val: Math.min(100, ((input.bp_systolic - 90) / 110) * 100) },
+    { label: 'Cholesterol', val: Math.min(100, ((input.cholesterol - 100) / 300) * 100) },
+    { label: 'Blood Sugar', val: Math.min(100, ((input.bloodSugar - 70) / 330) * 100) },
+    { label: 'BMI', val: Math.min(100, ((input.bmi - 15) / 35) * 100) },
+    { label: 'Smoking', val: input.smoker ? 85 : 5 },
+    { label: 'Diabetes', val: input.diabetic ? 70 : 5 },
+    { label: 'Family History', val: input.familyHistory ? 65 : 5 },
+  ];
+
+  const fc = colors[riskLevel];
+  document.getElementById('factor-bars').innerHTML = factors.map(f => `
+    <div class="factor-bar">
+      <span class="factor-label">${f.label}</span>
+      <div class="factor-track">
+        <div class="factor-fill" style="width:${Math.round(f.val)}%;background:${f.val > 60 ? '#dc2626' : f.val > 35 ? '#f59e0b' : '#10b981'}"></div>
+      </div>
+      <span style="font-size:11px;color:var(--text-3);width:30px;text-align:right">${Math.round(f.val)}%</span>
+    </div>`).join('');
+
+  // Report
+  document.getElementById('report-text').textContent = claudeReport || 'Report not available.';
+}
+
+async function loadHistory() {
+  const res = await apiCall('GET', '/predict/history');
+  const el = document.getElementById('pred-history');
+  if (!res?.data?.length) { el.innerHTML = '<p style="font-size:13px;color:var(--text-3);text-align:center;padding:10px">No previous predictions</p>'; return; }
+  const colors = { low: 'var(--success)', medium: 'var(--warning)', high: 'var(--danger)' };
+  el.innerHTML = res.data.map(p => `
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border)">
+      <div>
+        <p style="font-size:13px;font-weight:600;color:${colors[p.riskLevel]}">${p.riskLevel?.toUpperCase()} — ${Math.round(p.riskScore*100)}%</p>
+        <p style="font-size:11px;color:var(--text-3)">${formatDate(p.createdAt)}</p>
+      </div>
+      <span class="badge badge-${p.riskLevel === 'low' ? 'success' : p.riskLevel === 'medium' ? 'warning' : 'danger'}">${p.riskLevel}</span>
+    </div>`).join('');
+}
+
+function printReport() {
+  window.print();
+}
+</script>
+</body>
+</html>

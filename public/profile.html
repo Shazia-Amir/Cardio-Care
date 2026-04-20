@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Profile — CARDIO CARE</title>
+<link rel="stylesheet" href="/css/global.css">
+<style>
+.profile-layout { display: grid; grid-template-columns: 300px 1fr; gap: 24px; }
+.avatar-upload { position: relative; width: 100px; height: 100px; margin: 0 auto 16px; cursor: pointer; }
+.avatar-img { width: 100px; height: 100px; border-radius: 50%; object-fit: cover; border: 3px solid rgba(220,38,38,0.4); background: var(--surface-2); display: flex; align-items: center; justify-content: center; font-size: 40px; overflow: hidden; }
+.avatar-overlay { position: absolute; inset: 0; border-radius: 50%; background: rgba(220,38,38,0.7); display: flex; align-items: center; justify-content: center; font-size: 20px; opacity: 0; transition: opacity 0.2s; cursor: pointer; }
+.avatar-upload:hover .avatar-overlay { opacity: 1; }
+.health-summary { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.hs-item { background: var(--navy-2); border: 1px solid var(--border); border-radius: var(--r-sm); padding: 12px; }
+.hs-label { font-size: 10px; color: var(--text-3); letter-spacing: 1px; text-transform: uppercase; }
+.hs-val { font-size: 18px; font-weight: 700; font-family: var(--font-d); color: var(--text); margin-top: 3px; }
+.tab-bar { display: flex; gap: 4px; border-bottom: 1px solid var(--border); margin-bottom: 20px; }
+.tab { padding: 10px 18px; font-size: 13px; font-weight: 600; color: var(--text-3); cursor: pointer; border-bottom: 2px solid transparent; transition: var(--transition); }
+.tab.active { color: var(--red); border-bottom-color: var(--red); }
+.tab-panel { display: none; }
+.tab-panel.active { display: block; }
+@media(max-width:768px){ .profile-layout{ grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<nav class="navbar">
+  <a href="/" class="nav-brand"><div class="nav-heart">♥</div>CARDIO CARE</a>
+  <div class="nav-links">
+    <a href="/dashboard.html">Dashboard</a>
+    <a href="/profile.html" class="active">Profile</a>
+    <button class="btn btn-ghost btn-sm" onclick="clearToken();window.location.href='/login.html'">Logout</button>
+  </div>
+</nav>
+<div class="sidebar">
+  <a href="/dashboard.html" class="sidebar-item"><span class="sidebar-icon">📊</span>Dashboard</a>
+  <a href="/heart3d.html"   class="sidebar-item"><span class="sidebar-icon">🫀</span>3D Heart</a>
+  <a href="/healthlog.html" class="sidebar-item"><span class="sidebar-icon">📝</span>Health Log</a>
+  <a href="/prediction.html" class="sidebar-item"><span class="sidebar-icon">🧠</span>Risk Check</a>
+  <a href="/doctors.html"   class="sidebar-item"><span class="sidebar-icon">👨‍⚕️</span>Doctors</a>
+  <a href="/appointment.html" class="sidebar-item"><span class="sidebar-icon">📅</span>Appointments</a>
+  <a href="/consultation.html" class="sidebar-item"><span class="sidebar-icon">🤖</span>AI Chat</a>
+  <a href="/profile.html"   class="sidebar-item active"><span class="sidebar-icon">👤</span>Profile</a>
+  <div style="margin-top:auto;padding-top:16px;border-top:1px solid var(--border)">
+    <div class="sidebar-item" onclick="clearToken();window.location.href='/login.html'"><span class="sidebar-icon">🚪</span>Logout</div>
+  </div>
+</div>
+
+<div class="main-with-sidebar">
+  <div class="animate-in" style="margin-bottom:24px">
+    <h1 style="font-size:26px;font-weight:800">👤 My Profile</h1>
+    <p style="color:var(--text-2);font-size:14px">Manage your personal information and settings</p>
+  </div>
+
+  <div class="profile-layout">
+    <!-- Left: Avatar + Summary -->
+    <div style="display:flex;flex-direction:column;gap:20px">
+      <div class="card text-center animate-in delay-1">
+        <div class="avatar-upload" onclick="document.getElementById('avatar-input').click()">
+          <div class="avatar-img" id="avatar-display">👤</div>
+          <div class="avatar-overlay">📷</div>
+        </div>
+        <input type="file" id="avatar-input" accept="image/*" style="display:none" onchange="uploadAvatar(this)">
+        <h2 style="font-size:20px;font-weight:800;margin-bottom:4px" id="profile-name">Loading...</h2>
+        <p style="font-size:13px;color:var(--red);font-weight:600" id="profile-email">--</p>
+        <div style="display:flex;justify-content:center;gap:8px;margin-top:10px">
+          <span class="badge badge-info" id="profile-age">Age: --</span>
+          <span class="badge badge-success" id="profile-gender">--</span>
+        </div>
+        <div style="margin-top:16px;padding-top:16px;border-top:1px solid var(--border)">
+          <p style="font-size:11px;color:var(--text-3)">Member since</p>
+          <p style="font-size:13px;font-weight:600" id="profile-joined">--</p>
+        </div>
+      </div>
+
+      <div class="card animate-in delay-2">
+        <h3 style="font-size:14px;margin-bottom:12px">🏥 Health Summary</h3>
+        <div class="health-summary" id="health-summary">
+          <div class="skeleton" style="height:56px;border-radius:var(--r-sm)"></div>
+          <div class="skeleton" style="height:56px;border-radius:var(--r-sm)"></div>
+          <div class="skeleton" style="height:56px;border-radius:var(--r-sm)"></div>
+          <div class="skeleton" style="height:56px;border-radius:var(--r-sm)"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Tabs -->
+    <div class="card animate-in delay-2">
+      <div class="tab-bar">
+        <div class="tab active" onclick="showTab('info', this)">Personal Info</div>
+        <div class="tab" onclick="showTab('password', this)">Password</div>
+        <div class="tab" onclick="showTab('appointments', this)">Appointments</div>
+      </div>
+
+      <!-- Personal Info -->
+      <div class="tab-panel active" id="tab-info">
+        <form id="profile-form">
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Full Name</label>
+              <input type="text" id="edit-name" class="form-control" placeholder="Your full name">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Phone</label>
+              <input type="tel" id="edit-phone" class="form-control" placeholder="+92 300 1234567">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Age</label>
+              <input type="number" id="edit-age" class="form-control" placeholder="35">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Gender</label>
+              <select id="edit-gender" class="form-control">
+                <option value="">Select</option>
+                <option value="male">Male</option>
+                <option value="female">Female</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Email (cannot change)</label>
+            <input type="email" id="edit-email" class="form-control" disabled style="opacity:0.5">
+          </div>
+          <div style="display:flex;gap:10px;margin-top:4px">
+            <button type="submit" class="btn btn-primary">Save Changes</button>
+            <button type="button" class="btn btn-ghost" onclick="loadProfile()">Reset</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Password -->
+      <div class="tab-panel" id="tab-password">
+        <form id="password-form">
+          <div class="form-group">
+            <label class="form-label">Current Password</label>
+            <input type="password" id="cur-pw" class="form-control" placeholder="Current password" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">New Password</label>
+            <input type="password" id="new-pw" class="form-control" placeholder="Min 6 characters" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Confirm New Password</label>
+            <input type="password" id="conf-pw" class="form-control" placeholder="Repeat new password" required>
+          </div>
+          <button type="submit" class="btn btn-primary">Update Password</button>
+        </form>
+
+        <div style="margin-top:32px;padding-top:20px;border-top:1px solid var(--border)">
+          <h4 style="font-size:14px;color:var(--danger);margin-bottom:10px">⚠️ Danger Zone</h4>
+          <p style="font-size:13px;color:var(--text-2);margin-bottom:14px">These actions cannot be undone.</p>
+          <button class="btn btn-outline" style="border-color:var(--danger);color:var(--danger)" onclick="confirmDelete()">Delete My Account</button>
+        </div>
+      </div>
+
+      <!-- Appointments tab -->
+      <div class="tab-panel" id="tab-appointments">
+        <div id="appt-list"><p style="color:var(--text-3);text-align:center;padding:20px">Loading appointments...</p></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast-container"></div>
+<script src="/js/api.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', async () => {
+  if (!requireAuth()) return;
+  loadProfile();
+  loadHealthSummary();
+});
+
+async function loadProfile() {
+  const res = await apiCall('GET', '/user/profile');
+  const user = res?.data;
+  if (!user) return;
+
+  document.getElementById('profile-name').textContent  = user.name;
+  document.getElementById('profile-email').textContent = user.email;
+  document.getElementById('profile-age').textContent   = `Age: ${user.age || '--'}`;
+  document.getElementById('profile-gender').textContent = user.gender || 'gender not set';
+  document.getElementById('profile-joined').textContent = formatDate(user.createdAt);
+
+  document.getElementById('edit-name').value   = user.name  || '';
+  document.getElementById('edit-phone').value  = user.phone || '';
+  document.getElementById('edit-age').value    = user.age   || '';
+  document.getElementById('edit-gender').value = user.gender || '';
+  document.getElementById('edit-email').value  = user.email || '';
+
+  if (user.avatar) {
+    const img = document.createElement('img');
+    img.src = `/uploads/${user.avatar}`;
+    img.style.cssText = 'width:100%;height:100%;object-fit:cover;border-radius:50%';
+    img.onerror = () => {};
+    const d = document.getElementById('avatar-display');
+    d.textContent = '';
+    d.appendChild(img);
+  }
+}
+
+async function loadHealthSummary() {
+  const res = await apiCall('GET', '/health/latest');
+  const r = res?.data;
+  const el = document.getElementById('health-summary');
+  if (!r) { el.innerHTML = '<p style="font-size:13px;color:var(--text-3);grid-column:1/-1;text-align:center;padding:16px">No health records yet. <a href="/healthlog.html" style="color:var(--red)">Add one →</a></p>'; return; }
+  el.innerHTML = [
+    ['💓 BP', r.bloodPressure ? `${r.bloodPressure.systolic}/${r.bloodPressure.diastolic}` : '--'],
+    ['❤️ HR', r.heartRate ? r.heartRate + ' bpm' : '--'],
+    ['🩸 Sugar', r.bloodSugar ? r.bloodSugar + ' mg/dL' : '--'],
+    ['⚖️ BMI', r.bmi || '--'],
+  ].map(([l,v]) => `<div class="hs-item"><div class="hs-label">${l}</div><div class="hs-val">${v}</div></div>`).join('');
+}
+
+document.getElementById('profile-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const btn = e.target.querySelector('button[type=submit]');
+  btn.innerHTML = '<span class="loader"></span>'; btn.disabled = true;
+  const data = { name: document.getElementById('edit-name').value, phone: document.getElementById('edit-phone').value, age: +document.getElementById('edit-age').value, gender: document.getElementById('edit-gender').value };
+  const res = await apiCall('PUT', '/user/profile', data);
+  btn.innerHTML = 'Save Changes'; btn.disabled = false;
+  if (res?.success) { showToast('Profile updated!', 'success'); setUser(res.data); loadProfile(); }
+  else showToast(res?.message || 'Update failed', 'error');
+});
+
+document.getElementById('password-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const np = document.getElementById('new-pw').value;
+  const cp = document.getElementById('conf-pw').value;
+  if (np !== cp) { showToast('Passwords do not match', 'error'); return; }
+  const btn = e.target.querySelector('button[type=submit]');
+  btn.innerHTML = '<span class="loader"></span>'; btn.disabled = true;
+  const res = await apiCall('PUT', '/user/password', { currentPassword: document.getElementById('cur-pw').value, newPassword: np });
+  btn.innerHTML = 'Update Password'; btn.disabled = false;
+  if (res?.success) { showToast('Password updated!', 'success'); e.target.reset(); }
+  else showToast(res?.message || 'Update failed', 'error');
+});
+
+async function uploadAvatar(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const formData = new FormData();
+  formData.append('avatar', file);
+  const res = await fetch('/api/user/avatar', { method: 'POST', headers: { 'Authorization': `Bearer ${getToken()}` }, body: formData });
+  const json = await res.json();
+  if (json.success) { showToast('Avatar updated!', 'success'); loadProfile(); }
+  else showToast(json.message || 'Upload failed', 'error');
+}
+
+function showTab(id, el) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('tab-' + id).classList.add('active');
+  if (id === 'appointments') loadAppointments();
+}
+
+async function loadAppointments() {
+  const res = await apiCall('GET', '/appointments');
+  const el = document.getElementById('appt-list');
+  if (!res?.data?.length) { el.innerHTML = '<p style="color:var(--text-3);text-align:center;padding:20px">No appointments yet. <a href="/appointment.html" style="color:var(--red)">Book one →</a></p>'; return; }
+  el.innerHTML = res.data.map(a => `
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:14px;background:var(--surface-2);border-radius:var(--r-sm);border:1px solid var(--border);margin-bottom:10px">
+      <div>
+        <p style="font-size:14px;font-weight:600">${a.doctor?.name || 'Doctor'}</p>
+        <p style="font-size:12px;color:var(--text-2)">${a.doctor?.specialty || ''} • ${formatDate(a.date)} • ${a.timeSlot}</p>
+        ${a.reason ? `<p style="font-size:11px;color:var(--text-3);margin-top:2px">${a.reason}</p>` : ''}
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px">
+        <span class="badge badge-${a.status==='confirmed'?'success':a.status==='cancelled'?'danger':'warning'}">${a.status}</span>
+        ${a.status !== 'cancelled' ? `<button class="btn btn-ghost btn-sm" onclick="cancelAppt('${a._id}', this)">Cancel</button>` : ''}
+      </div>
+    </div>`).join('');
+}
+
+async function cancelAppt(id, btn) {
+  if (!confirm('Cancel this appointment?')) return;
+  btn.innerHTML = '<span class="loader"></span>'; btn.disabled = true;
+  const res = await apiCall('PUT', `/appointments/${id}/cancel`);
+  if (res?.success) { showToast('Appointment cancelled', 'info'); loadAppointments(); }
+  else showToast(res?.message || 'Failed', 'error');
+}
+
+function confirmDelete() {
+  if (confirm('Are you sure? This will permanently delete your account and all health data.')) {
+    showToast('Account deletion feature — contact support', 'info');
+  }
+}
+</script>
+</body>
+</html>

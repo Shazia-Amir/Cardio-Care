@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>3D Heart — CARDIO CARE</title>
+<link rel="stylesheet" href="/css/global.css">
+<style>
+body { overflow: hidden; }
+#heart-canvas { position: fixed; inset: 0; width: 100%; height: 100%; }
+.controls-panel { position: fixed; bottom: 32px; left: 50%; transform: translateX(-50%); background: rgba(13,20,40,0.92); border: 1px solid var(--border-2); border-radius: var(--r-lg); padding: 20px 28px; backdrop-filter: blur(20px); z-index: 100; display: flex; gap: 32px; align-items: center; }
+.ctrl-group { display: flex; flex-direction: column; gap: 6px; }
+.ctrl-label { font-size: 11px; color: var(--text-3); font-family: var(--font-m); letter-spacing: 1px; text-transform: uppercase; }
+.ctrl-value { font-size: 18px; font-weight: 700; font-family: var(--font-d); color: var(--text); text-align: center; }
+.ctrl-slider { width: 140px; accent-color: var(--red); }
+.risk-btns { display: flex; gap: 6px; }
+.risk-btn { padding: 6px 14px; border-radius: 20px; border: 1px solid; font-size: 11px; font-weight: 600; cursor: pointer; transition: var(--transition); }
+.risk-btn.low    { border-color: var(--success); color: var(--success); background: rgba(16,185,129,0.08); }
+.risk-btn.medium { border-color: var(--warning); color: var(--warning); background: rgba(245,158,11,0.08); }
+.risk-btn.high   { border-color: var(--danger);  color: var(--danger);  background: rgba(239,68,68,0.08); }
+.risk-btn:hover, .risk-btn.active { filter: brightness(1.2); transform: scale(1.05); }
+.info-panel { position: fixed; top: 84px; right: 28px; z-index: 100; background: rgba(13,20,40,0.92); border: 1px solid var(--border); border-radius: var(--r-md); padding: 20px; backdrop-filter: blur(20px); width: 200px; }
+.info-panel h3 { font-size: 13px; color: var(--red); font-family: var(--font-m); letter-spacing: 1px; margin-bottom: 12px; }
+.info-row { display: flex; justify-content: space-between; margin-bottom: 8px; }
+.info-row span:first-child { font-size: 11px; color: var(--text-3); }
+.info-row span:last-child { font-size: 12px; font-weight: 600; color: var(--text); }
+.back-btn { position: fixed; top: 80px; left: 28px; z-index: 100; }
+</style>
+</head>
+<body>
+<canvas id="heart-canvas"></canvas>
+
+<a href="/dashboard.html" class="btn btn-ghost back-btn">← Back</a>
+
+<div class="info-panel">
+  <h3>HEART STATUS</h3>
+  <div class="info-row"><span>BPM</span><span id="bpm-display">72</span></div>
+  <div class="info-row"><span>Risk</span><span id="risk-display" style="color:var(--success)">LOW</span></div>
+  <div class="info-row"><span>Status</span><span style="color:var(--success)">● Normal</span></div>
+  <div class="info-row"><span>Mode</span><span>3D Interactive</span></div>
+  <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border)">
+    <p style="font-size:10px;color:var(--text-3);line-height:1.5">Color changes based on cardiac risk level. Drag to rotate.</p>
+  </div>
+</div>
+
+<div class="controls-panel">
+  <div class="ctrl-group">
+    <div class="ctrl-label">Heart Rate</div>
+    <input type="range" class="ctrl-slider" id="bpm-slider" min="40" max="180" value="72" oninput="updateBPM(this.value)">
+    <div class="ctrl-value"><span id="bpm-val">72</span> BPM</div>
+  </div>
+  <div class="ctrl-group">
+    <div class="ctrl-label">Risk Level</div>
+    <div class="risk-btns">
+      <button class="risk-btn low active" onclick="setRisk('low', this)">Low</button>
+      <button class="risk-btn medium" onclick="setRisk('medium', this)">Med</button>
+      <button class="risk-btn high" onclick="setRisk('high', this)">High</button>
+    </div>
+  </div>
+  <div class="ctrl-group" style="text-align:center">
+    <div class="ctrl-label">Beats</div>
+    <div class="ctrl-value" id="beat-counter">0</div>
+    <div style="font-size:10px;color:var(--text-3)">since page load</div>
+  </div>
+</div>
+
+<script src="/js/api.js"></script>
+<script type="module" src="/js/heart3d.js"></script>
+<script>
+let beats = 0;
+function updateBPM(val) {
+  document.getElementById('bpm-val').textContent = val;
+  document.getElementById('bpm-display').textContent = val;
+  if (window.setHeartBPM) window.setHeartBPM(parseInt(val));
+}
+function setRisk(level, el) {
+  document.querySelectorAll('.risk-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  const colors = { low: 'var(--success)', medium: 'var(--warning)', high: 'var(--danger)' };
+  document.getElementById('risk-display').style.color = colors[level];
+  document.getElementById('risk-display').textContent = level.toUpperCase();
+  if (window.setHeartRisk) window.setHeartRisk(level);
+}
+setInterval(() => {
+  const bpm = parseInt(document.getElementById('bpm-slider').value);
+  beats++;
+  document.getElementById('beat-counter').textContent = beats.toLocaleString();
+}, 60000 / 72);
+</script>
+</body>
+</html>

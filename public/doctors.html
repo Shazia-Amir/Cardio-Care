@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Our Doctors — CARDIO CARE</title>
+<link rel="stylesheet" href="/css/global.css">
+<link rel="stylesheet" href="/css/chatbot.css">
+<style>
+.doctor-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); padding: 24px; transition: var(--transition); }
+.doctor-card:hover { border-color: rgba(220,38,38,0.3); transform: translateY(-4px); box-shadow: 0 12px 40px rgba(0,0,0,0.3); }
+.doc-avatar { width: 72px; height: 72px; border-radius: 50%; background: linear-gradient(135deg, var(--red-dark), var(--red)); display: flex; align-items: center; justify-content: center; font-size: 32px; margin-bottom: 14px; border: 2px solid rgba(220,38,38,0.3); }
+.doc-name { font-size: 17px; font-weight: 700; margin-bottom: 3px; }
+.doc-spec { font-size: 12px; color: var(--red); font-weight: 600; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 10px; }
+.doc-stars { color: #f59e0b; font-size: 14px; margin-bottom: 10px; }
+.doc-bio { font-size: 13px; color: var(--text-2); line-height: 1.55; margin-bottom: 16px; }
+.doc-meta { display: flex; justify-content: space-between; align-items: center; padding-top: 14px; border-top: 1px solid var(--border); }
+.doc-fee { font-size: 15px; font-weight: 700; color: var(--text); }
+.doc-exp { font-size: 12px; color: var(--text-3); }
+.filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 28px; }
+.filter-btn { padding: 7px 16px; border-radius: 20px; border: 1px solid var(--border-2); font-size: 13px; cursor: pointer; color: var(--text-2); background: var(--surface); transition: var(--transition); }
+.filter-btn:hover, .filter-btn.active { background: rgba(220,38,38,0.1); border-color: var(--red); color: var(--red); }
+.search-bar { display: flex; gap: 12px; margin-bottom: 20px; }
+.search-bar input { flex: 1; }
+</style>
+</head>
+<body>
+<nav class="navbar">
+  <a href="/" class="nav-brand"><div class="nav-heart">♥</div>CARDIO CARE</a>
+  <div class="nav-links">
+    <a href="/dashboard.html">Dashboard</a>
+    <a href="/doctors.html" class="active">Doctors</a>
+    <a href="/appointment.html">Book Appt.</a>
+    <a href="/profile.html">Profile</a>
+  </div>
+</nav>
+
+<div class="page-wrapper">
+  <div class="container section">
+    <div class="animate-in">
+      <p style="font-size:11px;color:var(--red);font-family:var(--font-m);letter-spacing:3px;text-transform:uppercase;margin-bottom:8px">OUR SPECIALISTS</p>
+      <h1 style="font-size:36px;font-weight:800;margin-bottom:8px">Expert Cardiologists</h1>
+      <p style="font-size:15px;color:var(--text-2);margin-bottom:36px">Book appointments with Pakistan's leading cardiac specialists</p>
+    </div>
+
+    <!-- Search & Filters -->
+    <div class="search-bar animate-in delay-1">
+      <input type="text" id="search-input" class="form-control" placeholder="🔍 Search by doctor name..." oninput="filterDoctors()">
+    </div>
+    <div class="filters animate-in delay-2" id="filter-row">
+      <button class="filter-btn active" data-spec="all" onclick="setFilter(this)">All Specialties</button>
+      <button class="filter-btn" data-spec="Cardiologist" onclick="setFilter(this)">Cardiologist</button>
+      <button class="filter-btn" data-spec="Cardiac Surgeon" onclick="setFilter(this)">Cardiac Surgeon</button>
+      <button class="filter-btn" data-spec="Electrophysiologist" onclick="setFilter(this)">Electrophysiologist</button>
+    </div>
+
+    <!-- Doctors Grid -->
+    <div class="grid-3" id="doctors-grid">
+      <div class="skeleton" style="height:280px;border-radius:var(--r-lg)"></div>
+      <div class="skeleton" style="height:280px;border-radius:var(--r-lg)"></div>
+      <div class="skeleton" style="height:280px;border-radius:var(--r-lg)"></div>
+    </div>
+    <p id="no-results" class="hidden" style="text-align:center;color:var(--text-3);padding:40px">No doctors found matching your search.</p>
+  </div>
+</div>
+
+<!-- Chatbot -->
+<div class="chatbot-wrapper">
+  <div class="chatbot-window" id="chatbot-window">
+    <div class="chatbot-header"><div class="bot-avatar">🤖</div><div class="bot-info"><h3>Appointment Bot</h3><p>Book instantly</p></div><button class="chatbot-close" id="chatbot-close">✕</button></div>
+    <div class="chat-messages" id="chat-messages"></div>
+    <div class="chat-input-row"><textarea class="chat-input" id="chat-input" placeholder="Type here..." rows="1"></textarea><button class="chat-send" id="chat-send">➤</button></div>
+  </div>
+  <button class="chatbot-toggle" id="chatbot-toggle">🫀</button>
+</div>
+
+<div id="toast-container"></div>
+<script src="/js/api.js"></script>
+<script src="/js/chatbot.js"></script>
+<script>
+let allDoctors = [];
+let currentFilter = 'all';
+
+const specialtyEmoji = { 'Cardiologist': '🫀', 'Cardiac Surgeon': '🔬', 'Electrophysiologist': '⚡' };
+
+async function loadDoctors() {
+  const res = await apiCall('GET', '/doctors');
+  allDoctors = res?.data || getDemoDoctors();
+  renderDoctors(allDoctors);
+}
+
+function getDemoDoctors() {
+  return [
+    { _id: '1', name: 'Dr. Ahmed Raza', specialty: 'Cardiologist', experience: 15, rating: 4.9, fee: 3000, bio: 'Senior interventional cardiologist with expertise in complex cardiac procedures.', available: true },
+    { _id: '2', name: 'Dr. Fatima Malik', specialty: 'Cardiologist', experience: 12, rating: 4.8, fee: 2500, bio: 'Specializes in preventive cardiology and heart failure management.', available: true },
+    { _id: '3', name: 'Dr. Imran Siddiqui', specialty: 'Cardiac Surgeon', experience: 20, rating: 4.9, fee: 5000, bio: 'Leading cardiac surgeon with over 2000 successful open heart surgeries.', available: true },
+    { _id: '4', name: 'Dr. Sara Khan', specialty: 'Electrophysiologist', experience: 10, rating: 4.7, fee: 3500, bio: 'Expert in heart rhythm disorders and pacemaker implantation.', available: true },
+    { _id: '5', name: 'Dr. Zubair Ahmed', specialty: 'Cardiologist', experience: 8, rating: 4.6, fee: 2000, bio: 'Focuses on echocardiography and non-invasive cardiac imaging.', available: true },
+    { _id: '6', name: 'Dr. Nadia Hussain', specialty: 'Cardiologist', experience: 14, rating: 4.8, fee: 2800, bio: "Women's heart health specialist with expertise in pregnancy-related cardiac conditions.", available: true }
+  ];
+}
+
+function renderDoctors(doctors) {
+  const grid = document.getElementById('doctors-grid');
+  const noResults = document.getElementById('no-results');
+  if (!doctors.length) { grid.innerHTML = ''; noResults.classList.remove('hidden'); return; }
+  noResults.classList.add('hidden');
+  const stars = r => '★'.repeat(Math.floor(r)) + (r % 1 >= 0.5 ? '☆' : '') + '☆'.repeat(5 - Math.ceil(r));
+  grid.innerHTML = doctors.map((doc, i) => `
+    <div class="doctor-card animate-in" style="animation-delay:${i*0.07}s">
+      <div class="doc-avatar">${specialtyEmoji[doc.specialty] || '👨‍⚕️'}</div>
+      <div class="doc-name">${doc.name}</div>
+      <div class="doc-spec">${doc.specialty}</div>
+      <div class="doc-stars">${stars(doc.rating)} <span style="color:var(--text-3);font-size:12px">(${doc.rating})</span></div>
+      ${doc.available ? '<span class="badge badge-success" style="margin-bottom:10px">● Available</span>' : '<span class="badge badge-warning" style="margin-bottom:10px">● Busy</span>'}
+      <p class="doc-bio">${doc.bio || ''}</p>
+      <div class="doc-meta">
+        <div><div class="doc-fee">PKR ${doc.fee?.toLocaleString()}/visit</div><div class="doc-exp">${doc.experience} yrs experience</div></div>
+        <a href="/appointment.html?doctor=${doc._id}" class="btn btn-primary btn-sm">Book Now</a>
+      </div>
+    </div>
+  `).join('');
+}
+
+function setFilter(el) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  currentFilter = el.dataset.spec;
+  filterDoctors();
+}
+
+function filterDoctors() {
+  const q = document.getElementById('search-input').value.toLowerCase();
+  const filtered = allDoctors.filter(d => {
+    const matchSpec = currentFilter === 'all' || d.specialty === currentFilter;
+    const matchQ = !q || d.name.toLowerCase().includes(q) || d.specialty.toLowerCase().includes(q);
+    return matchSpec && matchQ;
+  });
+  renderDoctors(filtered);
+}
+
+loadDoctors();
+</script>
+</body>
+</html>

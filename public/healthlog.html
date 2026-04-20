@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Health Log — CARDIO CARE</title>
+<link rel="stylesheet" href="/css/global.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+.log-grid { display: grid; grid-template-columns: 380px 1fr; gap: 24px; }
+.symptoms-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; }
+.sym-item { display: flex; align-items: center; gap: 7px; padding: 8px 10px; background: var(--navy-2); border: 1px solid var(--border); border-radius: var(--r-sm); cursor: pointer; transition: var(--transition); }
+.sym-item input { accent-color: var(--red); }
+.sym-item label { font-size: 12px; cursor: pointer; }
+.history-table { width: 100%; border-collapse: collapse; }
+.history-table th { font-size: 11px; font-weight: 600; color: var(--text-3); letter-spacing: 1px; text-transform: uppercase; padding: 10px 14px; border-bottom: 1px solid var(--border); text-align: left; }
+.history-table td { font-size: 13px; padding: 12px 14px; border-bottom: 1px solid var(--border); color: var(--text-2); }
+.history-table tr:hover td { background: rgba(255,255,255,0.02); }
+.chart-container { height: 200px; }
+</style>
+</head>
+<body>
+<nav class="navbar">
+  <a href="/" class="nav-brand"><div class="nav-heart">♥</div>CARDIO CARE</a>
+  <div class="nav-links">
+    <a href="/dashboard.html">Dashboard</a>
+    <a href="/healthlog.html" class="active">Health Log</a>
+    <a href="/prediction.html">Risk Check</a>
+    <a href="/profile.html">Profile</a>
+  </div>
+</nav>
+<div class="sidebar">
+  <a href="/dashboard.html" class="sidebar-item"><span class="sidebar-icon">📊</span>Dashboard</a>
+  <a href="/heart3d.html"   class="sidebar-item"><span class="sidebar-icon">🫀</span>3D Heart</a>
+  <a href="/healthlog.html" class="sidebar-item active"><span class="sidebar-icon">📝</span>Health Log</a>
+  <a href="/prediction.html" class="sidebar-item"><span class="sidebar-icon">🧠</span>Risk Check</a>
+  <a href="/doctors.html"   class="sidebar-item"><span class="sidebar-icon">👨‍⚕️</span>Doctors</a>
+  <a href="/appointment.html" class="sidebar-item"><span class="sidebar-icon">📅</span>Appointments</a>
+  <a href="/consultation.html" class="sidebar-item"><span class="sidebar-icon">🤖</span>AI Chat</a>
+  <a href="/profile.html"   class="sidebar-item"><span class="sidebar-icon">👤</span>Profile</a>
+</div>
+<div class="main-with-sidebar">
+  <div style="margin-bottom:24px" class="animate-in">
+    <h1 style="font-size:26px;font-weight:800">📝 Health Log</h1>
+    <p style="color:var(--text-2);font-size:14px">Record your daily health vitals</p>
+  </div>
+  <div class="log-grid">
+    <!-- Form -->
+    <div>
+      <div class="card animate-in delay-1">
+        <h3 style="font-size:16px;margin-bottom:20px">➕ New Record</h3>
+        <form id="health-form">
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Systolic BP</label>
+              <input type="number" id="bp-sys" class="form-control" placeholder="120" min="60" max="250">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Diastolic BP</label>
+              <input type="number" id="bp-dia" class="form-control" placeholder="80" min="40" max="150">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Heart Rate (bpm)</label>
+              <input type="number" id="heart-rate" class="form-control" placeholder="72" min="30" max="250">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Blood Sugar (mg/dL)</label>
+              <input type="number" id="blood-sugar" class="form-control" placeholder="90" min="30" max="700">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Cholesterol (mg/dL)</label>
+              <input type="number" id="cholesterol" class="form-control" placeholder="180">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Weight (kg)</label>
+              <input type="number" id="weight" class="form-control" placeholder="70">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Height (cm)</label>
+              <input type="number" id="height" class="form-control" placeholder="170">
+            </div>
+            <div class="form-group">
+              <label class="form-label">BMI (auto)</label>
+              <input type="text" id="bmi-display" class="form-control" placeholder="Auto-calculated" readonly style="opacity:0.6">
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Symptoms</label>
+            <div class="symptoms-grid">
+              <div class="sym-item"><input type="checkbox" id="s1" value="chest pain"><label for="s1">Chest Pain</label></div>
+              <div class="sym-item"><input type="checkbox" id="s2" value="shortness of breath"><label for="s2">Short Breath</label></div>
+              <div class="sym-item"><input type="checkbox" id="s3" value="dizziness"><label for="s3">Dizziness</label></div>
+              <div class="sym-item"><input type="checkbox" id="s4" value="palpitations"><label for="s4">Palpitations</label></div>
+              <div class="sym-item"><input type="checkbox" id="s5" value="fatigue"><label for="s5">Fatigue</label></div>
+              <div class="sym-item"><input type="checkbox" id="s6" value="swelling"><label for="s6">Swelling</label></div>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Notes</label>
+            <textarea id="notes" class="form-control" rows="2" placeholder="Any additional observations..."></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary btn-full">Save Health Record</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Right side -->
+    <div>
+      <div class="card animate-in delay-2 mb-4">
+        <h3 style="font-size:16px;margin-bottom:14px">📈 Trend Chart</h3>
+        <div class="chart-container"><canvas id="health-chart"></canvas></div>
+      </div>
+      <div class="card animate-in delay-3">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+          <h3 style="font-size:16px">📋 History</h3>
+          <button class="btn btn-ghost btn-sm" onclick="exportCSV()">⬇ CSV</button>
+        </div>
+        <div style="overflow-x:auto">
+          <table class="history-table">
+            <thead><tr><th>Date</th><th>BP</th><th>HR</th><th>Sugar</th><th>Chol</th></tr></thead>
+            <tbody id="history-body"><tr><td colspan="5" style="text-align:center;padding:20px;color:var(--text-3)">Loading...</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<div id="toast-container"></div>
+<script src="/js/api.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  if (!requireAuth()) return;
+  loadRecords();
+  // Auto BMI
+  ['weight','height'].forEach(id => document.getElementById(id).addEventListener('input', calcBMI));
+});
+
+function calcBMI() {
+  const w = parseFloat(document.getElementById('weight').value);
+  const h = parseFloat(document.getElementById('height').value);
+  if (w && h) document.getElementById('bmi-display').value = (w / ((h/100)**2)).toFixed(1);
+}
+
+document.getElementById('health-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const btn = e.target.querySelector('button[type=submit]');
+  btn.innerHTML = '<span class="loader"></span> Saving...'; btn.disabled = true;
+  const symptoms = Array.from(document.querySelectorAll('.sym-item input:checked')).map(c => c.value);
+  const data = {
+    bloodPressure: { systolic: +document.getElementById('bp-sys').value || undefined, diastolic: +document.getElementById('bp-dia').value || undefined },
+    heartRate:  +document.getElementById('heart-rate').value  || undefined,
+    bloodSugar: +document.getElementById('blood-sugar').value || undefined,
+    cholesterol:+document.getElementById('cholesterol').value || undefined,
+    weight:     +document.getElementById('weight').value      || undefined,
+    height:     +document.getElementById('height').value      || undefined,
+    symptoms, notes: document.getElementById('notes').value
+  };
+  const res = await apiCall('POST', '/health', data);
+  btn.innerHTML = 'Save Health Record'; btn.disabled = false;
+  if (res?.success) { showToast('Health record saved!', 'success'); e.target.reset(); document.getElementById('bmi-display').value = ''; loadRecords(); }
+  else showToast(res?.message || 'Error saving', 'error');
+});
+
+let records = [];
+async function loadRecords() {
+  const res = await apiCall('GET', '/health');
+  records = res?.data || [];
+  renderTable(records);
+  renderChart(records.slice(0,7).reverse());
+}
+
+function renderTable(recs) {
+  const body = document.getElementById('history-body');
+  if (!recs.length) { body.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:20px;color:var(--text-3)">No records yet. Add your first record!</td></tr>'; return; }
+  body.innerHTML = recs.map(r => `<tr>
+    <td>${formatDate(r.recordedAt)}</td>
+    <td>${r.bloodPressure ? `${r.bloodPressure.systolic}/${r.bloodPressure.diastolic}` : '--'}</td>
+    <td>${r.heartRate || '--'}</td>
+    <td>${r.bloodSugar || '--'}</td>
+    <td>${r.cholesterol || '--'}</td>
+  </tr>`).join('');
+}
+
+function renderChart(recs) {
+  const ctx = document.getElementById('health-chart').getContext('2d');
+  new Chart(ctx, {
+    type: 'line',
+    data: { labels: recs.map(r => formatDate(r.recordedAt)),
+      datasets: [
+        { label: 'HR', data: recs.map(r=>r.heartRate||null), borderColor:'#dc2626', backgroundColor:'rgba(220,38,38,0.07)', tension:0.4, fill:true, pointRadius:4, pointBackgroundColor:'#dc2626' },
+        { label: 'BP Sys', data: recs.map(r=>r.bloodPressure?.systolic||null), borderColor:'#f97316', backgroundColor:'rgba(249,115,22,0.07)', tension:0.4, fill:true, pointRadius:4, pointBackgroundColor:'#f97316' }
+      ]},
+    options: { responsive:true, maintainAspectRatio:false, plugins:{legend:{labels:{color:'#9ca3c0'}}}, scales:{x:{ticks:{color:'#5c6480'},grid:{color:'rgba(255,255,255,0.04)'}},y:{ticks:{color:'#5c6480'},grid:{color:'rgba(255,255,255,0.04)'}}} }
+  });
+}
+
+function exportCSV() {
+  if (!records.length) { showToast('No data to export', 'info'); return; }
+  const rows = [['Date','Systolic','Diastolic','Heart Rate','Blood Sugar','Cholesterol','Weight','Height']];
+  records.forEach(r => rows.push([formatDate(r.recordedAt), r.bloodPressure?.systolic||'', r.bloodPressure?.diastolic||'', r.heartRate||'', r.bloodSugar||'', r.cholesterol||'', r.weight||'', r.height||'']));
+  const csv = rows.map(r => r.join(',')).join('\n');
+  const a = document.createElement('a');
+  a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv);
+  a.download = 'cardio-care-health-data.csv';
+  a.click();
+  showToast('CSV downloaded!', 'success');
+}
+</script>
+</body>
+</html>

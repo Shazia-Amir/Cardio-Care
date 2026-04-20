@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Book Appointment — CARDIO CARE</title>
+<link rel="stylesheet" href="/css/global.css">
+<style>
+.appt-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; max-width: 1000px; margin: 0 auto; }
+.chat-panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-xl); overflow: hidden; display: flex; flex-direction: column; height: 600px; }
+.chat-panel-header { background: linear-gradient(135deg, #7f1d1d, var(--red)); padding: 18px 20px; display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+.chat-panel-messages { flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 12px; }
+.chat-panel-messages::-webkit-scrollbar { width: 4px; }
+.chat-panel-messages::-webkit-scrollbar-thumb { background: var(--red-dark); border-radius: 2px; }
+.msg { max-width: 88%; }
+.msg.bot { align-self: flex-start; }
+.msg.user { align-self: flex-end; }
+.bubble { padding: 11px 14px; font-size: 13px; line-height: 1.55; animation: fadeInUp 0.3s ease; }
+.msg.bot  .bubble { background: var(--navy-2); border: 1px solid var(--border-2); border-radius: 4px 14px 14px 14px; color: var(--text); }
+.msg.user .bubble { background: var(--red); color: #fff; border-radius: 14px 14px 4px 14px; }
+.option-btns { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
+.opt-btn { background: var(--navy-2); border: 1px solid var(--border-2); border-radius: var(--r-sm); padding: 9px 14px; font-size: 13px; cursor: pointer; transition: var(--transition); color: var(--text-2); text-align: left; }
+.opt-btn:hover { border-color: var(--red); color: var(--text); background: rgba(220,38,38,0.07); }
+.chat-input-area { padding: 14px; border-top: 1px solid var(--border); display: flex; gap: 8px; flex-shrink: 0; }
+.chat-input-area input { flex: 1; padding: 10px 14px; background: var(--navy-2); border: 1px solid var(--border-2); border-radius: var(--r-sm); color: var(--text); font-size: 13px; outline: none; }
+.chat-input-area input:focus { border-color: var(--red); }
+.send-btn { width: 40px; height: 40px; background: var(--red); border: none; border-radius: var(--r-sm); color: #fff; cursor: pointer; font-size: 16px; display: flex; align-items: center; justify-content: center; transition: var(--transition); }
+.send-btn:hover { background: var(--red-dark); }
+.info-panel { display: flex; flex-direction: column; gap: 16px; }
+.typing { display: flex; align-items: center; gap: 4px; padding: 10px 14px; background: var(--navy-2); border: 1px solid var(--border-2); border-radius: 4px 14px 14px 14px; align-self: flex-start; }
+.typing span { width: 7px; height: 7px; background: var(--red); border-radius: 50%; animation: bounce 1.1s infinite; }
+.typing span:nth-child(2) { animation-delay: 0.2s; }
+.typing span:nth-child(3) { animation-delay: 0.4s; }
+@keyframes bounce { 0%,80%,100%{transform:translateY(0);} 40%{transform:translateY(-6px);} }
+@media(max-width:768px){ .appt-layout{ grid-template-columns:1fr; } .info-panel{ display:none; } }
+</style>
+</head>
+<body>
+<nav class="navbar">
+  <a href="/" class="nav-brand"><div class="nav-heart">♥</div>CARDIO CARE</a>
+  <div class="nav-links">
+    <a href="/dashboard.html">Dashboard</a>
+    <a href="/doctors.html">Doctors</a>
+    <a href="/appointment.html" class="active">Book</a>
+    <a href="/profile.html">Profile</a>
+  </div>
+</nav>
+
+<div class="page-wrapper">
+  <div class="container section">
+    <div class="text-center mb-4 animate-in">
+      <h1 style="font-size:32px;font-weight:800;margin-bottom:8px">📅 Book an Appointment</h1>
+      <p style="color:var(--text-2)">Chat with our AI assistant to book in under 2 minutes</p>
+    </div>
+
+    <div class="appt-layout">
+      <!-- Chat Panel -->
+      <div class="chat-panel animate-in delay-1">
+        <div class="chat-panel-header">
+          <div style="width:40px;height:40px;background:rgba(255,255,255,0.15);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0">🤖</div>
+          <div>
+            <div style="color:#fff;font-weight:700;font-size:14px;font-family:var(--font-d)">CARDIO CARE Booking Assistant</div>
+            <div style="color:rgba(255,255,255,0.65);font-size:11px">● Online — Ready to help</div>
+          </div>
+        </div>
+        <div class="chat-panel-messages" id="chat-msgs"></div>
+        <div class="chat-input-area">
+          <input type="text" id="chat-inp" placeholder="Type your response..." onkeydown="if(event.key==='Enter')sendMsg()">
+          <button class="send-btn" onclick="sendMsg()">➤</button>
+        </div>
+      </div>
+
+      <!-- Info Panel -->
+      <div class="info-panel animate-in delay-2">
+        <div class="card">
+          <h3 style="font-size:15px;margin-bottom:14px">📋 Your Booking</h3>
+          <div id="booking-summary">
+            <p style="font-size:13px;color:var(--text-3);text-align:center;padding:20px 0">Complete the chat to see your booking summary here.</p>
+          </div>
+        </div>
+        <div class="card">
+          <h3 style="font-size:15px;margin-bottom:14px">💡 Tips</h3>
+          <ul style="list-style:none;display:flex;flex-direction:column;gap:8px">
+            <li style="font-size:13px;color:var(--text-2);display:flex;gap:8px"><span>✅</span>Be specific about your symptoms</li>
+            <li style="font-size:13px;color:var(--text-2);display:flex;gap:8px"><span>📅</span>Book at least 1 day in advance</li>
+            <li style="font-size:13px;color:var(--text-2);display:flex;gap:8px"><span>💊</span>Bring your current medications list</li>
+            <li style="font-size:13px;color:var(--text-2);display:flex;gap:8px"><span>📁</span>Bring previous test reports if any</li>
+          </ul>
+        </div>
+        <div class="card" style="background:rgba(220,38,38,0.05);border-color:rgba(220,38,38,0.2)">
+          <p style="font-size:12px;color:var(--text-3);line-height:1.6">🚨 <strong style="color:var(--danger)">Emergency?</strong> If you have chest pain, call <strong style="color:var(--red);font-size:16px">1122</strong> immediately. Don't use this booking system for emergencies.</p>
+        </div>
+
+        <!-- Past Appointments -->
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+            <h3 style="font-size:15px">History</h3>
+            <button class="btn btn-ghost btn-sm" onclick="loadHistory()">Refresh</button>
+          </div>
+          <div id="appt-history"><p style="font-size:13px;color:var(--text-3);text-align:center;padding:10px">Login to see history</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast-container"></div>
+<script src="/js/api.js"></script>
+<script>
+// Embedded appointment chatbot
+let step = 1;
+let bookData = {};
+let doctors = [];
+
+const steps = {
+  1: { msg: "Assalamu Alaikum! 🫀 Main CARDIO CARE ka appointment assistant hoon. Kya aap appointment book karna chahte hain?", type: 'yn' },
+  2: { msg: "Aapka poora naam batayein:", type: 'input' },
+  3: { msg: "Kya problem ho rahi hai? (chest pain, dil ki dhadkan, etc.)", type: 'input' },
+};
+
+function init() {
+  botMsg(steps[1].msg, 'yn');
+  step = 1.5;
+  loadHistory();
+}
+
+function sendMsg() {
+  const inp = document.getElementById('chat-inp');
+  const val = inp.value.trim();
+  if (!val) return;
+  inp.value = '';
+  userMsg(val);
+  processInput(val);
+}
+
+async function processInput(input) {
+  if (step === 1.5) {
+    if (/ha|yes|haan|ji|ok/i.test(input)) {
+      step = 2; setTimeout(() => botMsg(steps[2].msg), 500);
+    } else { botMsg("Theek hai! Jab zaroorat ho wapas aayein. Sehat ka khayal rakhein 💙"); }
+    return;
+  }
+  if (step === 2) { bookData.name = input; step = 3; setTimeout(() => botMsg(steps[3].msg), 500); return; }
+  if (step === 3) { bookData.reason = input; step = 4; showTypingThen(loadDoctors, 800); return; }
+  if (step === 5.5) {
+    const d = new Date(input);
+    if (isNaN(d)) { botMsg("Valid date batayein (YYYY-MM-DD format mein):"); return; }
+    bookData.date = input; step = 6; setTimeout(showSlots, 500); return;
+  }
+  if (step === 8) {
+    if (/ha|yes|confirm|ji|ok/i.test(input)) { confirmBooking(); }
+    else { botMsg("Theek hai, cancel kar diya. Dobara shuru karna ho to page refresh karein."); }
+  }
+}
+
+async function loadDoctors() {
+  const res = await apiCall('GET', '/doctors');
+  doctors = res?.data || [];
+  if (!doctors.length) { botMsg("Sorry, abhi doctors available nahi hain."); return; }
+  const c = mkEl('div', 'option-btns');
+  doctors.slice(0, 5).forEach(d => {
+    const b = mkBtn(`👨‍⚕️ ${d.name} — ${d.specialty}\n⭐ ${d.rating} | PKR ${d.fee?.toLocaleString()}`, () => {
+      bookData.doctorId = d._id; bookData.doctorName = d.name; bookData.doctorSpec = d.specialty;
+      userMsg(`${d.name}`); step = 5.5;
+      botMsg("Appointment ki date choose karein:", 'date');
+    });
+    c.appendChild(b);
+  });
+  botMsgEl("Available doctors yeh hain:", c);
+  step = 5;
+}
+
+function showSlots() {
+  const slots = ['9:00 AM','10:00 AM','11:00 AM','2:00 PM','3:00 PM','4:00 PM'];
+  const c = mkEl('div', 'option-btns');
+  slots.forEach(s => {
+    const b = mkBtn(`🕐 ${s}`, () => { bookData.timeSlot = s; userMsg(s); step = 7; showConfirm(); });
+    c.appendChild(b);
+  });
+  botMsgEl("Time slot select karein:", c);
+}
+
+function showConfirm() {
+  updateSummary();
+  const c = mkEl('div', 'option-btns'); c.style.flexDirection = 'row';
+  const yes = mkBtn('✅ Confirm', () => { userMsg('Confirm'); step = 8; processInput('yes'); });
+  const no  = mkBtn('❌ Cancel', () => { userMsg('Cancel'); botMsg("Booking cancel. Dobara shuru karein agr chahein."); });
+  yes.style.background = 'rgba(16,185,129,0.1)'; yes.style.borderColor = 'var(--success)'; yes.style.color = 'var(--success)';
+  c.appendChild(yes); c.appendChild(no);
+  botMsgEl(`Confirm karein?\n👤 ${bookData.name}\n👨‍⚕️ ${bookData.doctorName}\n📅 ${bookData.date} • ${bookData.timeSlot}\n📝 ${bookData.reason}`, c);
+  step = 7.5;
+}
+
+async function confirmBooking() {
+  showTyping();
+  const res = await apiCall('POST', '/appointments', { doctor: bookData.doctorId, date: bookData.date, timeSlot: bookData.timeSlot, reason: bookData.reason });
+  hideTyping();
+  if (res?.success) {
+    botMsg(`✅ Appointment confirmed!\n\nDear ${bookData.name}, aapki appointment ${bookData.doctorName} ke saath ${bookData.date} ko ${bookData.timeSlot} par book ho gayi hai.\n\nSehat rehein! 💙`);
+    showToast('Appointment booked!', 'success');
+    loadHistory();
+  } else { botMsg(`❌ Error: ${res?.message || 'Dobara try karein'}`); }
+}
+
+function botMsg(text, extra) {
+  const wrapper = mkEl('div', 'msg bot');
+  const bub = mkEl('div', 'bubble'); bub.innerHTML = text.replace(/\n/g, '<br>');
+  wrapper.appendChild(bub);
+  if (extra === 'yn') {
+    const c = mkEl('div', 'option-btns'); c.style.flexDirection = 'row';
+    const y = mkBtn('✅ Haan', () => { userMsg('Haan'); processInput('yes'); c.remove(); });
+    const n = mkBtn('❌ Nahi', () => { userMsg('Nahi'); processInput('no'); c.remove(); });
+    c.appendChild(y); c.appendChild(n); wrapper.appendChild(c);
+  }
+  if (extra === 'date') {
+    const inp = document.createElement('input'); inp.type = 'date'; inp.className = 'form-control'; inp.style.marginTop = '6px'; inp.style.fontSize = '13px';
+    const mn = new Date(); mn.setDate(mn.getDate()+1); inp.min = mn.toISOString().split('T')[0];
+    inp.addEventListener('change', () => { if(inp.value){ userMsg(inp.value); step = 5.5; processInput(inp.value); inp.remove(); } });
+    wrapper.appendChild(inp);
+  }
+  appendMsg(wrapper);
+}
+
+function botMsgEl(text, el) {
+  const wrapper = mkEl('div', 'msg bot');
+  const bub = mkEl('div', 'bubble'); bub.innerHTML = text.replace(/\n/g, '<br>');
+  wrapper.appendChild(bub); wrapper.appendChild(el); appendMsg(wrapper);
+}
+
+function userMsg(text) {
+  const wrapper = mkEl('div', 'msg user');
+  wrapper.innerHTML = `<div class="bubble">${text}</div>`; appendMsg(wrapper);
+}
+
+function appendMsg(el) {
+  const c = document.getElementById('chat-msgs');
+  c.appendChild(el); c.scrollTop = c.scrollHeight;
+}
+
+let typingEl;
+function showTyping() { typingEl = mkEl('div', 'typing'); typingEl.innerHTML = '<span></span><span></span><span></span>'; document.getElementById('chat-msgs').appendChild(typingEl); }
+function hideTyping() { if (typingEl) { typingEl.remove(); typingEl = null; } }
+function showTypingThen(fn, delay) { showTyping(); setTimeout(() => { hideTyping(); fn(); }, delay); }
+
+function mkEl(tag, cls) { const e = document.createElement(tag); if (cls) e.className = cls; return e; }
+function mkBtn(text, fn) { const b = mkEl('button', 'opt-btn'); b.innerHTML = text.replace(/\n/g, '<br>'); b.addEventListener('click', fn); return b; }
+
+function updateSummary() {
+  document.getElementById('booking-summary').innerHTML = `
+    <div style="display:flex;flex-direction:column;gap:8px">
+      ${[['Patient', bookData.name],['Doctor', bookData.doctorName],['Date', bookData.date],['Time', bookData.timeSlot],['Reason', bookData.reason]].map(([k,v]) => `<div style="display:flex;justify-content:space-between;font-size:13px"><span style="color:var(--text-3)">${k}</span><span style="font-weight:600">${v||'--'}</span></div>`).join('')}
+    </div>`;
+}
+
+async function loadHistory() {
+  if (!getToken()) return;
+  const res = await apiCall('GET', '/appointments');
+  const el = document.getElementById('appt-history');
+  if (!res?.data?.length) { el.innerHTML = '<p style="font-size:13px;color:var(--text-3);text-align:center;padding:10px">No appointments yet</p>'; return; }
+  el.innerHTML = res.data.slice(0,3).map(a => `
+    <div style="padding:10px;border:1px solid var(--border);border-radius:var(--r-sm);margin-bottom:8px">
+      <p style="font-size:13px;font-weight:600">${a.doctor?.name || 'Doctor'}</p>
+      <p style="font-size:11px;color:var(--text-3)">${formatDate(a.date)} • ${a.timeSlot}</p>
+      <span class="badge badge-${a.status==='confirmed'?'success':'warning'}" style="margin-top:4px">${a.status}</span>
+    </div>`).join('');
+}
+
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>

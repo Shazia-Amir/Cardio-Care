@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CARDIO CARE — Cardiac Intelligence Platform</title>
+<link rel="stylesheet" href="/css/global.css">
+<link rel="stylesheet" href="/css/chatbot.css">
+<style>
+.hero { min-height: 100vh; display: flex; align-items: center; position: relative; overflow: hidden; padding: 80px 0 40px; }
+.hero-bg { position: absolute; inset: 0; background: radial-gradient(ellipse 80% 60% at 60% 40%, rgba(220,38,38,0.08) 0%, transparent 70%), radial-gradient(ellipse 40% 40% at 20% 80%, rgba(249,115,22,0.05) 0%, transparent 60%); pointer-events: none; }
+.hero-grid { position: absolute; inset: 0; background-image: linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px); background-size: 60px 60px; pointer-events: none; }
+.hero-content { max-width: 600px; }
+.hero-tag { display: inline-flex; align-items: center; gap: 8px; background: rgba(220,38,38,0.1); border: 1px solid rgba(220,38,38,0.25); border-radius: 20px; padding: 5px 14px; font-size: 12px; color: var(--red); font-weight: 600; letter-spacing: 1px; margin-bottom: 24px; animation: fadeInUp 0.5s ease; }
+.hero h1 { font-size: clamp(40px, 6vw, 70px); font-weight: 800; line-height: 1.05; margin-bottom: 20px; animation: fadeInUp 0.5s ease 0.1s both; }
+.hero h1 span { color: var(--red); }
+.hero p { font-size: 17px; color: var(--text-2); line-height: 1.7; margin-bottom: 36px; animation: fadeInUp 0.5s ease 0.2s both; }
+.hero-btns { display: flex; gap: 14px; flex-wrap: wrap; animation: fadeInUp 0.5s ease 0.3s both; }
+.hero-3d { position: absolute; right: 0; top: 50%; transform: translateY(-50%); width: 45%; height: 70vh; max-height: 600px; }
+#hero-canvas { width: 100%; height: 100%; }
+.ekg-container { position: absolute; bottom: 30px; left: 0; right: 0; height: 60px; opacity: 0.35; overflow: hidden; }
+.stats-row { display: flex; gap: 40px; margin-top: 48px; animation: fadeInUp 0.5s ease 0.4s both; }
+.stat-item { }
+.stat-item .num { font-family: var(--font-d); font-size: 32px; font-weight: 800; color: var(--text); }
+.stat-item .lbl { font-size: 12px; color: var(--text-3); text-transform: uppercase; letter-spacing: 1px; }
+
+/* Features */
+.features { padding: 100px 0; }
+.section-label { font-family: var(--font-m); font-size: 11px; color: var(--red); letter-spacing: 3px; text-transform: uppercase; margin-bottom: 12px; }
+.section-title { font-size: clamp(28px, 4vw, 42px); font-weight: 800; margin-bottom: 16px; }
+.section-sub { font-size: 16px; color: var(--text-2); max-width: 500px; margin-bottom: 60px; }
+.feat-card { padding: 32px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); transition: var(--transition); cursor: default; }
+.feat-card:hover { border-color: rgba(220,38,38,0.3); transform: translateY(-4px); box-shadow: 0 12px 40px rgba(0,0,0,0.3); }
+.feat-icon { font-size: 36px; margin-bottom: 16px; }
+.feat-card h3 { font-size: 18px; margin-bottom: 10px; }
+.feat-card p { font-size: 14px; color: var(--text-2); line-height: 1.6; }
+
+/* How it works */
+.how { padding: 80px 0; background: var(--navy-2); }
+.step-num { font-family: var(--font-m); font-size: 48px; font-weight: 700; color: rgba(220,38,38,0.12); line-height: 1; margin-bottom: 12px; }
+.step-title { font-size: 18px; font-weight: 700; margin-bottom: 8px; }
+.step-desc { font-size: 14px; color: var(--text-2); }
+
+/* CTA */
+.cta { padding: 100px 0; text-align: center; }
+.cta h2 { font-size: clamp(28px, 4vw, 50px); font-weight: 800; margin-bottom: 16px; }
+.cta p { font-size: 16px; color: var(--text-2); margin-bottom: 36px; }
+.cta-glow { position: absolute; inset: 0; background: radial-gradient(ellipse 60% 60% at 50% 50%, rgba(220,38,38,0.06) 0%, transparent 70%); pointer-events: none; }
+
+/* Footer */
+footer { background: var(--navy-2); border-top: 1px solid var(--border); padding: 40px 0 24px; }
+.footer-brand { font-family: var(--font-d); font-size: 18px; font-weight: 800; letter-spacing: 2px; margin-bottom: 8px; }
+.footer-links { display: flex; gap: 24px; margin-top: 16px; }
+.footer-links a { font-size: 13px; color: var(--text-3); transition: color 0.2s; }
+.footer-links a:hover { color: var(--red); }
+.footer-bottom { border-top: 1px solid var(--border); margin-top: 32px; padding-top: 20px; display: flex; justify-content: space-between; align-items: center; }
+.footer-bottom p { font-size: 12px; color: var(--text-3); }
+</style>
+</head>
+<body>
+
+<nav class="navbar">
+  <a href="/" class="nav-brand"><div class="nav-heart">♥</div>CARDIO CARE</a>
+  <div class="nav-links">
+    <a href="/">Home</a>
+    <a href="/doctors.html">Doctors</a>
+    <a href="/login.html">Login</a>
+    <a href="/register.html" class="btn-nav">Get Started</a>
+  </div>
+  <button class="nav-mobile-toggle" onclick="document.querySelector('.nav-links').style.display='flex'">☰</button>
+</nav>
+
+<main>
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-grid"></div>
+    <div class="container" style="position:relative;z-index:2;width:100%;">
+      <div class="hero-content">
+        <div class="hero-tag">🫀 AI-Powered Cardiac Health</div>
+        <h1>Your Heart Deserves<br><span>Intelligent Care</span></h1>
+        <p>CARDIO CARE uses advanced AI, machine learning, and expert doctors to monitor, predict, and protect your cardiac health — all in one platform.</p>
+        <div class="hero-btns">
+          <a href="/register.html" class="btn btn-primary btn-lg">Start Free Today →</a>
+          <a href="/heart3d.html" class="btn btn-outline btn-lg">View 3D Heart</a>
+        </div>
+        <div class="stats-row">
+          <div class="stat-item"><div class="num" data-count="12500">0</div><div class="lbl">Patients Served</div></div>
+          <div class="stat-item"><div class="num" data-count="98">0</div><div class="lbl">% Accuracy</div></div>
+          <div class="stat-item"><div class="num" data-count="6">0</div><div class="lbl">Expert Doctors</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="hero-3d"><canvas id="hero-canvas"></canvas></div>
+    <div class="ekg-container">
+      <svg width="100%" height="60" viewBox="0 0 1200 60" preserveAspectRatio="none">
+        <polyline class="ekg-line" points="0,30 100,30 140,30 160,5 180,55 200,10 220,50 240,30 340,30 440,30 480,30 500,5 520,55 540,10 560,50 580,30 680,30 780,30 820,30 840,5 860,55 880,10 900,50 920,30 1020,30 1120,30 1200,30"/>
+      </svg>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section class="features">
+    <div class="container">
+      <p class="section-label">What We Offer</p>
+      <h2 class="section-title">Everything Your Heart Needs</h2>
+      <p class="section-sub">A complete cardiac health ecosystem powered by AI, ML, and real medical expertise.</p>
+      <div class="grid-3">
+        <div class="feat-card animate-in delay-1">
+          <div class="feat-icon">🧠</div>
+          <h3>AI Risk Prediction</h3>
+          <p>Our brain.js ML model analyzes 10 health factors to calculate your cardiac risk score in seconds.</p>
+        </div>
+        <div class="feat-card animate-in delay-2">
+          <div class="feat-icon">🤖</div>
+          <h3>Claude AI Consultation</h3>
+          <p>Chat with our AI doctor powered by Claude for personalized cardiac health guidance 24/7.</p>
+        </div>
+        <div class="feat-card animate-in delay-3">
+          <div class="feat-icon">🫀</div>
+          <h3>3D Heart Visualization</h3>
+          <p>See your heart health in stunning 3D — color changes based on your real risk level.</p>
+        </div>
+        <div class="feat-card animate-in delay-1">
+          <div class="feat-icon">📅</div>
+          <h3>Smart Appointments</h3>
+          <p>Book appointments with top cardiologists through our intelligent chatbot in under 2 minutes.</p>
+        </div>
+        <div class="feat-card animate-in delay-2">
+          <div class="feat-icon">📊</div>
+          <h3>Health Tracking</h3>
+          <p>Log BP, sugar, cholesterol, and heart rate. Visualize trends with beautiful interactive charts.</p>
+        </div>
+        <div class="feat-card animate-in delay-3">
+          <div class="feat-icon">🔒</div>
+          <h3>Secure & Private</h3>
+          <p>Your health data is protected with JWT authentication and end-to-end encryption.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section class="how">
+    <div class="container">
+      <p class="section-label">Simple Process</p>
+      <h2 class="section-title" style="margin-bottom:60px">How It Works</h2>
+      <div class="grid-4">
+        <div class="animate-in delay-1">
+          <div class="step-num">01</div>
+          <div class="step-title">Create Account</div>
+          <div class="step-desc">Sign up free in 30 seconds with basic health information.</div>
+        </div>
+        <div class="animate-in delay-2">
+          <div class="step-num">02</div>
+          <div class="step-title">Log Health Data</div>
+          <div class="step-desc">Enter your BP, sugar, cholesterol, and other vitals.</div>
+        </div>
+        <div class="animate-in delay-3">
+          <div class="step-num">03</div>
+          <div class="step-title">Get AI Analysis</div>
+          <div class="step-desc">Our ML model and Claude AI analyze your cardiac risk instantly.</div>
+        </div>
+        <div class="animate-in delay-4">
+          <div class="step-num">04</div>
+          <div class="step-title">Take Action</div>
+          <div class="step-desc">Book appointments, follow recommendations, and stay healthy.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta" style="position:relative">
+    <div class="cta-glow"></div>
+    <div class="container" style="position:relative;z-index:1">
+      <div style="font-size:48px;margin-bottom:16px;animation:heartbeat 1.4s ease-in-out infinite;">♥</div>
+      <h2>Start Protecting Your Heart Today</h2>
+      <p>Join thousands of patients who trust CARDIO CARE for their cardiac health management.</p>
+      <a href="/register.html" class="btn btn-primary btn-lg">Create Free Account →</a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="container">
+    <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:24px">
+      <div>
+        <div class="footer-brand">♥ CARDIO CARE</div>
+        <p style="font-size:13px;color:var(--text-3);max-width:280px">AI-powered cardiac health management platform for a healthier tomorrow.</p>
+        <div class="footer-links">
+          <a href="/dashboard.html">Dashboard</a>
+          <a href="/doctors.html">Doctors</a>
+          <a href="/prediction.html">Risk Check</a>
+          <a href="/consultation.html">AI Chat</a>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <p style="font-size:12px;color:var(--text-3)">Emergency (Pakistan)</p>
+        <p style="font-size:24px;font-family:var(--font-d);font-weight:700;color:var(--red)">1122</p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2024 CARDIO CARE. All rights reserved.</p>
+      <p>Built with ♥ for better heart health</p>
+    </div>
+  </div>
+</footer>
+
+<!-- Chatbot -->
+<div class="chatbot-wrapper">
+  <div class="chatbot-window" id="chatbot-window">
+    <div class="chatbot-header">
+      <div class="bot-avatar">🤖</div>
+      <div class="bot-info"><h3>CARDIO CARE Assistant</h3><p>Book appointment instantly</p></div>
+      <button class="chatbot-close" id="chatbot-close">✕</button>
+    </div>
+    <div class="chat-messages" id="chat-messages">
+      <div class="message bot"><div class="bubble">Assalamu Alaikum! 🫀 Main aapka cardiac health assistant hoon. Appointment book karna chahte hain?</div></div>
+    </div>
+    <div class="chat-input-row">
+      <textarea class="chat-input" id="chat-input" placeholder="Yahan type karein..." rows="1"></textarea>
+      <button class="chat-send" id="chat-send">➤</button>
+    </div>
+  </div>
+  <button class="chatbot-toggle" id="chatbot-toggle">🫀</button>
+</div>
+
+<div id="toast-container"></div>
+
+<script src="/js/api.js"></script>
+<script src="/js/chatbot.js"></script>
+<script type="module" src="/js/heart3d.js"></script>
+<script>
+// Stats counter
+document.addEventListener('DOMContentLoaded', () => {
+  document.querySelectorAll('[data-count]').forEach(el => {
+    const target = parseInt(el.dataset.count);
+    let current = 0;
+    const step = Math.ceil(target / 50);
+    const t = setInterval(() => {
+      current = Math.min(current + step, target);
+      el.textContent = current.toLocaleString();
+      if (current >= target) clearInterval(t);
+    }, 30);
+  });
+});
+</script>
+</body>
+</html>
